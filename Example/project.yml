@@ -1,0 +1,50 @@
+# App de exemplo do SDK. Gere o projeto com `xcodegen` nesta pasta.
+name: BearsoupExample
+options:
+  bundleIdPrefix: app.bearsoup
+  deploymentTarget:
+    iOS: "15.0"
+packages:
+  Bearsoup:
+    path: ..
+targets:
+  BearsoupExample:
+    type: application
+    platform: iOS
+    sources: [BearsoupExample]
+    dependencies:
+      - package: Bearsoup
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.bearsoup.example
+        SWIFT_VERSION: "6.0"
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGNING_ALLOWED: NO
+    info:
+      path: BearsoupExample/Info.plist
+      properties:
+        UILaunchScreen: {}
+        # Para anexar foto tirada na hora.
+        NSCameraUsageDescription: Para enviar fotos ao suporte.
+        # Só para o help center local, em http.
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true
+  # Abre a conversa, manda uma mensagem e fecha, contra o help center local.
+  BearsoupExampleUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [BearsoupExampleUITests]
+    dependencies:
+      - target: BearsoupExample
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGNING_ALLOWED: NO
+schemes:
+  BearsoupExample:
+    build:
+      targets:
+        BearsoupExample: all
+        BearsoupExampleUITests: [test]
+    test:
+      targets: [BearsoupExampleUITests]
