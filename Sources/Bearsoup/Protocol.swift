@@ -1,16 +1,16 @@
 import Foundation
 
-// A conversa é a página /widget do help center, a mesma do chat dos sites. Este
-// arquivo é o protocolo com ela, sem UIKit, para os testes rodarem sem tela.
-// O lado da página está em apps/helpcenter/app/widget/protocol.ts.
+// The conversation is the help center's /widget page, the same as the website
+// chat. This file is the protocol with it, without UIKit, so tests run without
+// a screen. The page's side is in apps/helpcenter/app/widget/protocol.ts.
 
-/// Para onde vai a conversa e com que idioma.
+/// Where the conversation goes and in which language.
 struct ChatAddress: Equatable {
     let base: URL
     let locale: String?
 
-    /// `project` é o slug do projeto; `host`, o help center num domínio próprio
-    /// ou em desenvolvimento (`http://acme.localhost:3001`).
+    /// `project` is the project's slug; `host`, the help center on a custom
+    /// domain or in development (`http://acme.localhost:3001`).
     init?(project: String, host: URL?, locale: String?) {
         if let host {
             guard let scheme = host.scheme?.lowercased(),
@@ -29,7 +29,7 @@ struct ChatAddress: Equatable {
         self.locale = locale
     }
 
-    /// A página da conversa, no modo do SDK.
+    /// The conversation page, in SDK mode.
     var chatURL: URL {
         var components = URLComponents(url: base, resolvingAgainstBaseURL: false)!
         components.path = "/widget"
@@ -40,7 +40,7 @@ struct ChatAddress: Equatable {
         return components.url!
     }
 
-    /// Endereço do próprio help center: a página e o que ela carrega.
+    /// An address on the help center itself: the page and what it loads.
     func isOwn(_ url: URL) -> Bool {
         url.scheme?.lowercased() == base.scheme?.lowercased()
             && url.host?.lowercased() == base.host?.lowercased()
@@ -48,19 +48,19 @@ struct ChatAddress: Equatable {
     }
 }
 
-/// O que fazer com uma navegação da WebView.
+/// What to do with a WebView navigation.
 enum LinkPolicy: Equatable {
-    /// Fica na conversa.
+    /// Stays in the conversation.
     case allow
-    /// Abre fora do app: no Safari, ou no app do link (mailto:, tel:).
+    /// Opens outside the app: in Safari, or in the link's app (mailto:, tel:).
     case openOutside
-    /// Ignora: esquema que não leva a lugar nenhum para quem está no chat.
+    /// Ignored: a scheme that leads nowhere for someone in the chat.
     case ignore
 }
 
 extension ChatAddress {
-    /// A conversa só navega dentro do help center. Link de artigo para outro
-    /// site abre no Safari, e nenhum outro site roda dentro do app.
+    /// The conversation only navigates within the help center. An article link
+    /// to another site opens in Safari, and no other site runs inside the app.
     func policy(for url: URL, isMainFrame: Bool) -> LinkPolicy {
         switch url.scheme?.lowercased() {
         case "about", "blob", "data":
@@ -78,17 +78,17 @@ extension ChatAddress {
     }
 }
 
-/// Mensagens da página para o app.
+/// Messages from the page to the app.
 enum PageMessage: Equatable {
     case ready
     case close
     case unread(Int)
-    /// Já conversou neste aparelho: vale carregar a conversa no próximo início
-    /// para o contador de não lidas.
+    /// Has chatted on this device: worth loading the conversation on the next
+    /// launch for the unread counter.
     case known(Bool)
     case warning(String)
 
-    /// Null no que não reconhecemos. Nada daqui vira código.
+    /// Nil for anything we don't recognize. Nothing here becomes code.
     init?(body: Any) {
         guard let body = body as? [String: Any],
               let type = body["bearsoup"] as? String
@@ -109,18 +109,19 @@ enum PageMessage: Equatable {
     }
 }
 
-/// O que abrir junto com a conversa.
+/// What to open along with the conversation.
 struct OpenTarget: Encodable, Equatable {
-    /// Uma conversa da pessoa, como a do push que ela tocou.
+    /// One of the person's conversations, such as the one from the push they
+    /// tapped.
     var conversation: String?
     var article: String?
     var about: String?
     var message: String?
-    /// Onde a pessoa está no app, para o time e para a IA.
+    /// Where the person is in the app, for the team and the AI.
     var page: [String: String]
 }
 
-/// Quem é a pessoa: com token (provado pelo servidor do app) ou solto.
+/// Who the person is: verified with a token from the app's server, or unverified.
 enum Identity: Equatable {
     case token(String)
     case user(BearsoupUser)
@@ -138,14 +139,15 @@ extension Identity: Encodable {
     }
 }
 
-/// Para qual APNs vai o push deste aparelho.
+/// Which APNs this device's pushes go to.
 enum PushEnvironment: String, Encodable {
-    /// App instalado pelo Xcode.
+    /// App installed from Xcode.
     case sandbox
-    /// App Store, TestFlight e Ad Hoc.
+    /// App Store, TestFlight and Ad Hoc.
     case production
 
-    /// O `aps-environment` do perfil que veio no app. Sem perfil é App Store.
+    /// The `aps-environment` of the profile the app shipped with. No profile
+    /// means App Store.
     init(provision: Data?) {
         guard let provision,
               let start = provision.range(of: Data("<?xml".utf8)),
@@ -162,7 +164,7 @@ enum PushEnvironment: String, Encodable {
     }
 }
 
-/// O celular do app, como a página registra na API.
+/// The app's phone, as the page registers it with the API.
 struct PushDevice: Encodable, Equatable {
     let platform = "ios"
     let token: String
@@ -174,9 +176,9 @@ struct PushDevice: Encodable, Equatable {
     }
 }
 
-/// O que o push do Bearsoup traz além do texto.
+/// What a Bearsoup push carries besides the text.
 enum PushPayload {
-    /// A conversa do push, ou nil se não é do Bearsoup.
+    /// The push's conversation, or nil if it isn't from Bearsoup.
     static func conversation(in userInfo: [AnyHashable: Any]) -> String? {
         guard let data = userInfo["bearsoup"] as? [String: Any],
               let id = data["conversation"] as? String,
@@ -186,7 +188,7 @@ enum PushPayload {
     }
 }
 
-/// Mensagens do app para a página.
+/// Messages from the app to the page.
 enum AppMessage {
     case open(OpenTarget)
     case closed
@@ -194,8 +196,8 @@ enum AppMessage {
     case push(PushDevice)
     case logout
 
-    /// Uma chamada de JavaScript. JSON é literal válido em JavaScript, então o
-    /// texto da pessoa não vira código.
+    /// A JavaScript call. JSON is a valid JavaScript literal, so the person's
+    /// text never becomes code.
     func script() throws -> String {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
@@ -219,8 +221,8 @@ enum AppMessage {
     private struct Empty: Encodable {}
 }
 
-/// Avisos da página, explicados para quem está instalando (em inglês, como os
-/// do widget.js: vão para o console do Xcode de qualquer cliente).
+/// Warnings from the page, explained for whoever is integrating (in English,
+/// like widget.js's: they go to the Xcode console of any customer).
 func explain(warning code: String) -> String {
     switch code {
     case "plan_required":

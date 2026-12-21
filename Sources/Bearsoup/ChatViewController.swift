@@ -1,13 +1,13 @@
 import UIKit
 import WebKit
 
-/// A tela da conversa: a WebView da sessão, com um indicador até ela carregar.
-/// A WebView volta para a sessão ao fechar e segue viva para a próxima vez.
+/// The chat screen: the session's WebView, with a spinner until it loads. The
+/// WebView goes back to the session on close and stays alive for next time.
 @MainActor
 final class ChatViewController: UIViewController {
     private let session: ChatSession
     private let target: OpenTarget
-    /// Chamado uma vez, quando a tela some (fechar, arrastar para baixo).
+    /// Called once, when the screen goes away (close, swipe down).
     var onDismiss: (() -> Void)?
 
     private let spinner = UIActivityIndicatorView(style: .medium)
@@ -30,8 +30,8 @@ final class ChatViewController: UIViewController {
         webView.removeFromSuperview()
         webView.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(webView)
-        // A página desenha o próprio cabeçalho: só a área segura de cima e dos
-        // lados fica de fora; embaixo, o campo de texto acompanha o teclado.
+        // The page draws its own header: only the top and side safe areas are
+        // left out; at the bottom, the text field follows the keyboard.
         NSLayoutConstraint.activate([
             webView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
             webView.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
@@ -46,7 +46,7 @@ final class ChatViewController: UIViewController {
             spinner.centerXAnchor.constraint(equalTo: view.centerXAnchor),
             spinner.centerYAnchor.constraint(equalTo: view.centerYAnchor),
         ])
-        // O WebKit avisa na thread principal.
+        // WebKit notifies on the main thread.
         loadingObservation = webView.observe(\.isLoading, options: [.initial, .new]) { [weak self] _, change in
             let isLoading = change.newValue == true
             MainActor.assumeIsolated {
@@ -55,7 +55,8 @@ final class ChatViewController: UIViewController {
         }
     }
 
-    /// Só com a tela na janela: ao abrir, a página põe o foco no campo de texto.
+    /// Only with the screen in the window: on open, the page focuses the text
+    /// field.
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         guard !hasOpened else { return }

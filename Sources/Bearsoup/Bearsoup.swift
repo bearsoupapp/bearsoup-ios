@@ -115,7 +115,8 @@ public enum Bearsoup {
 
     private static func open(from viewController: UIViewController?, target: OpenTarget, screen: String?) {
         guard let session = configured() else { return }
-        // Já aberta: só muda o que mostra, como a conversa de outro push.
+        // Already open: only change what it shows, such as another push's
+        // conversation.
         if presented != nil {
             if target.conversation != nil { session.send(.open(target)) }
             return
@@ -171,7 +172,7 @@ public enum Bearsoup {
     public nonisolated static func handleNotification(_ userInfo: [AnyHashable: Any]) -> Bool {
         guard let conversation = PushPayload.conversation(in: userInfo) else { return false }
         Task { @MainActor in
-            // Tocada com o app fechado: a janela ainda não existe.
+            // Tapped with the app closed: the window doesn't exist yet.
             whenActive {
                 open(from: nil, target: OpenTarget(conversation: conversation, page: [:]), screen: nil)
             }
@@ -186,7 +187,7 @@ public enum Bearsoup {
         await MainActor.run { isPresented } ? [] : [.banner, .list, .sound]
     }
 
-    /// Lido uma vez: o perfil não muda com o app aberto.
+    /// Read once: the profile doesn't change while the app is open.
     private static let pushEnvironment: PushEnvironment = {
         #if targetEnvironment(simulator)
         return .sandbox

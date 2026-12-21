@@ -2,8 +2,9 @@ import Bearsoup
 import SwiftUI
 import UserNotifications
 
-// Projeto e endereço vêm do ambiente do esquema, para testar contra o help
-// center local sem mudar o código: BEARSOUP_PROJECT e BEARSOUP_HOST.
+// Project and address come from the scheme's environment, to test against the
+// local help center without changing the code: BEARSOUP_PROJECT and
+// BEARSOUP_HOST.
 @main
 struct ExampleApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
@@ -26,7 +27,7 @@ struct ExampleApp: App {
     }
 }
 
-/// O mesmo código do README, para ele compilar de verdade.
+/// The same code as the README, so it really compiles.
 final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
     func application(
         _ application: UIApplication,
@@ -98,7 +99,8 @@ struct HomeView: View {
             .navigationTitle("Exemplo")
         }
         .onAppear {
-            // BEARSOUP_OPEN=1 abre a conversa sozinha: para testes e capturas.
+            // BEARSOUP_OPEN=1 opens the conversation on its own: for tests and
+            // screenshots.
             guard ProcessInfo.processInfo.environment["BEARSOUP_OPEN"] == "1" else { return }
             DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
                 Bearsoup.present(message: "Como exporto meus relatórios?", screen: "Relatórios")

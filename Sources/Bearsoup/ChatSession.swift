@@ -4,7 +4,7 @@ import WebKit
 
 let log = Logger(subsystem: "app.bearsoup.sdk", category: "Bearsoup")
 
-/// A janela em uso, também num app SwiftUI.
+/// The window in use, in a SwiftUI app too.
 @MainActor
 func keyWindow() -> UIWindow? {
     let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
@@ -15,27 +15,28 @@ func keyWindow() -> UIWindow? {
         ?? scenes.flatMap(\.windows).first(where: \.isKeyWindow)
 }
 
-/// A conversa de um projeto: uma WebView só, criada na primeira necessidade e
-/// mantida viva, para o contador de não lidas seguir com a conversa fechada.
+/// A project's conversation: a single WebView, created when first needed and
+/// kept alive, so the unread counter keeps going with the conversation closed.
 @MainActor
 final class ChatSession: NSObject {
     let address: ChatAddress
-    /// Uma por projeto: se o app trocar de projeto, a marca não vale para o outro.
+    /// One per project: if the app switches projects, the flag doesn't carry
+    /// over to the other.
     private let knownKey: String
 
     private(set) var webView: WKWebView?
     private var isReady = false
     private var waiting: [AppMessage] = []
-    /// Reenviada a cada carga da página, como o site faz a cada página aberta.
+    /// Resent on every page load, as the website does on every page it opens.
     private(set) var identity: Identity?
-    /// Também a cada carga: a página registra o aparelho com a sessão dela.
+    /// Also on every load: the page registers the device with its own session.
     private(set) var pushDevice: PushDevice?
 
     private(set) var unreadCount = 0
     var onUnreadChange: ((Int) -> Void)?
-    /// A página pediu para fechar (botão "Fechar" ou Esc num teclado).
+    /// The page asked to close (the "Fechar" button or Esc on a keyboard).
     var onCloseRequest: (() -> Void)?
-    /// Onde mostrar o que precisa de tela: o compartilhar de um anexo.
+    /// Where to show what needs a screen: the share sheet for an attachment.
     var presenter: (() -> UIViewController?)?
 
     private var downloads: [ObjectIdentifier: URL] = [:]
@@ -49,12 +50,12 @@ final class ChatSession: NSObject {
 
     private let defaults: UserDefaults
 
-    /// Já conversou neste aparelho.
+    /// Has chatted on this device before.
     var isKnown: Bool { defaults.bool(forKey: knownKey) }
 
-    // MARK: - Página
+    // MARK: - Page
 
-    /// Cria a WebView e carrega a conversa, se ainda não carregou.
+    /// Creates the WebView and loads the conversation, if not loaded yet.
     @discardableResult
     func mount() -> WKWebView {
         if let webView { return webView }
@@ -63,7 +64,7 @@ final class ChatSession: NSObject {
             self.activation = nil
         }
         let configuration = WKWebViewConfiguration()
-        // O token do visitante fica no localStorage da página: precisa durar.
+        // The visitor token lives in the page's localStorage: it has to last.
         configuration.websiteDataStore = .default()
         configuration.allowsInlineMediaPlayback = true
         configuration.userContentController.add(WeakHandler(self), name: "bearsoup")
@@ -72,9 +73,9 @@ final class ChatSession: NSObject {
         webView.navigationDelegate = self
         webView.uiDelegate = self
         webView.scrollView.contentInsetAdjustmentBehavior = .never
-        // O reconhecedor que segura o toque para ver se é rolagem quebra (nil
-        // num NSArray do UIKit) na WebView criada antes da tela da conversa.
-        // Numa conversa o toque pode responder na hora; a rolagem segue igual.
+        // The recognizer that delays touches to check for a scroll crashes (nil
+        // in a UIKit NSArray) on a WebView created before the chat screen. In a
+        // conversation, touches can respond right away; scrolling is unchanged.
         webView.scrollView.delaysContentTouches = false
         webView.isOpaque = false
         webView.backgroundColor = .systemBackground
@@ -96,9 +97,9 @@ final class ChatSession: NSObject {
         prepare()
     }
 
-    /// Carrega a conversa assim que o app estiver ativo. Quem chama identify no
-    /// init do App ou no didFinishLaunching não paga o WebKit na abertura: até
-    /// lá, as mensagens esperam na fila.
+    /// Loads the conversation as soon as the app is active. Calling identify in
+    /// the App's init or in didFinishLaunching doesn't pay for WebKit at launch:
+    /// until then, messages wait in the queue.
     func prepare() {
         guard webView == nil, activation == nil else { return }
         if UIApplication.shared.applicationState == .active {
@@ -131,15 +132,15 @@ final class ChatSession: NSObject {
         }
     }
 
-    // MARK: - Pessoa
+    // MARK: - Person
 
     func identify(_ identity: Identity) {
         self.identity = identity
         send(.identify(identity))
     }
 
-    /// Não carrega a conversa só por isso: quem nunca conversou não tem o que
-    /// receber. Vai na próxima carga, se houver.
+    /// Doesn't load the conversation just for this: someone who never chatted
+    /// has nothing to receive. It goes on the next load, if there is one.
     func setPushDevice(_ device: PushDevice) {
         guard device != pushDevice else { return }
         pushDevice = device
@@ -148,7 +149,7 @@ final class ChatSession: NSObject {
 
     func logout() {
         identity = nil
-        // Sem página e sem conversa antiga, não há o que esquecer lá dentro.
+        // No page and no past conversation: nothing in there to forget.
         if webView != nil || isKnown { send(.logout) }
         defaults.removeObject(forKey: knownKey)
         setUnread(0)
@@ -164,7 +165,8 @@ final class ChatSession: NSObject {
         switch message {
         case .ready:
             isReady = true
-            // A página recarregou: o que ela sabia da pessoa ficou na anterior.
+            // The page reloaded: what it knew about the person stayed in the old
+            // one.
             let pending = waiting.filter {
                 switch $0 {
                 case .identify, .push: return false
@@ -187,10 +189,10 @@ final class ChatSession: NSObject {
     }
 }
 
-// MARK: - Ponte com a página
+// MARK: - Bridge to the page
 
-/// O WKUserContentController segura o handler com força: este intermediário
-/// evita que a sessão nunca seja liberada.
+/// WKUserContentController holds the handler strongly: this middleman keeps
+/// the session from never being released.
 private final class WeakHandler: NSObject, WKScriptMessageHandler {
     weak var session: ChatSession?
     init(_ session: ChatSession) { self.session = session }
@@ -201,7 +203,7 @@ private final class WeakHandler: NSObject, WKScriptMessageHandler {
     ) {
         MainActor.assumeIsolated {
             guard let session else { return }
-            // Só a nossa página fala com o app, nunca um site aberto por engano.
+            // Only our page talks to the app, never a site opened by mistake.
             let origin = message.frameInfo.securityOrigin
             var components = URLComponents()
             components.scheme = origin.protocol
@@ -217,7 +219,7 @@ private final class WeakHandler: NSObject, WKScriptMessageHandler {
     }
 }
 
-// MARK: - Navegação
+// MARK: - Navigation
 
 extension ChatSession: WKNavigationDelegate, WKUIDelegate {
     func webView(
@@ -239,7 +241,8 @@ extension ChatSession: WKNavigationDelegate, WKUIDelegate {
         }
     }
 
-    /// target="_blank" e window.open: a conversa não abre outra janela.
+    /// target="_blank" and window.open: the conversation doesn't open another
+    /// window.
     func webView(
         _ webView: WKWebView,
         createWebViewWith configuration: WKWebViewConfiguration,
@@ -269,7 +272,8 @@ extension ChatSession: WKNavigationDelegate, WKUIDelegate {
         download.delegate = self
     }
 
-    /// O sistema encerrou a página (memória): carrega de novo, sem perder a fila.
+    /// The system killed the page (memory): load again, without losing the
+    /// queue.
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
         load()
     }
@@ -283,7 +287,7 @@ extension ChatSession: WKNavigationDelegate, WKUIDelegate {
     }
 }
 
-// MARK: - Anexos
+// MARK: - Attachments
 
 extension ChatSession: WKDownloadDelegate {
     func download(
@@ -291,7 +295,8 @@ extension ChatSession: WKDownloadDelegate {
         decideDestinationUsing response: URLResponse,
         suggestedFilename: String
     ) async -> URL? {
-        // Uma pasta por download: dois anexos com o mesmo nome não se apagam.
+        // One folder per download: two attachments with the same name don't
+        // overwrite each other.
         let folder = FileManager.default.temporaryDirectory
             .appendingPathComponent("Bearsoup", isDirectory: true)
             .appendingPathComponent(UUID().uuidString, isDirectory: true)
@@ -310,7 +315,7 @@ extension ChatSession: WKDownloadDelegate {
         guard let file = downloads.removeValue(forKey: ObjectIdentifier(download)),
               let presenter = presenter?()
         else { return }
-        // Compartilhar: salvar em Arquivos, abrir em outro app, imprimir.
+        // Share: save to Files, open in another app, print.
         let share = UIActivityViewController(activityItems: [file], applicationActivities: nil)
         share.popoverPresentationController?.sourceView = presenter.view
         share.popoverPresentationController?.sourceRect = CGRect(

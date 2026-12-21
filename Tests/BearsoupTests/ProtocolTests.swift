@@ -43,7 +43,8 @@ struct LinkPolicyTests {
 
     @Test func oRestoAbreFora() {
         #expect(policy("https://acme.com/precos") == .openOutside)
-        // O help center em si também: é para ler no navegador, não na conversa.
+        // The help center itself too: it's for reading in the browser, not in
+        // the conversation.
         #expect(policy("https://acme.bearsoup.app/pt-BR/artigos/x") == .openOutside)
         #expect(policy("https://acme.bearsoup.app.evil.com/widget") == .openOutside)
         #expect(policy("http://acme.bearsoup.app/widget") == .openOutside)
@@ -130,7 +131,7 @@ struct AppMessageTests {
 
 @Suite("Push")
 struct PushTests {
-    /// Um perfil como o do Xcode: bytes binários da assinatura em volta do plist.
+    /// A profile like Xcode's: the signature's binary bytes around the plist.
     private func provision(aps: String?) -> Data {
         let entitlements = aps.map { "<key>aps-environment</key><string>\($0)</string>" } ?? ""
         let plist = """
@@ -144,7 +145,8 @@ struct PushTests {
     @Test func leOAmbienteDoPerfil() {
         #expect(PushEnvironment(provision: provision(aps: "development")) == .sandbox)
         #expect(PushEnvironment(provision: provision(aps: "production")) == .production)
-        // App Store não traz perfil; perfil sem push também vai para produção.
+        // App Store builds have no profile; a profile without push also goes to
+        // production.
         #expect(PushEnvironment(provision: nil) == .production)
         #expect(PushEnvironment(provision: provision(aps: nil)) == .production)
         #expect(PushEnvironment(provision: Data("lixo".utf8)) == .production)

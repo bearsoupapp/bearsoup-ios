@@ -1,7 +1,7 @@
 import XCTest
 
-/// Precisa do help center em BEARSOUP_HOST, com um projeto que tenha o SDK no
-/// plano em BEARSOUP_PROJECT (veja o README do SDK).
+/// Needs the help center at BEARSOUP_HOST, with a project whose plan includes
+/// the SDK in BEARSOUP_PROJECT (see the SDK's README).
 final class ChatUITests: XCTestCase {
     func testAbreMandaEFecha() throws {
         let environment = ProcessInfo.processInfo.environment
@@ -11,14 +11,14 @@ final class ChatUITests: XCTestCase {
         let app = XCUIApplication()
         app.launchEnvironment = ["BEARSOUP_HOST": host, "BEARSOUP_PROJECT": project]
         app.launch()
-        // O nome ganha o contador de não lidas: "Falar com o suporte, 1".
+        // The label gains the unread counter: "Falar com o suporte, 1".
         let support = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Falar com o suporte'")).firstMatch
 
         app.buttons["Perguntar sobre exportação"].tap()
         let field = app.webViews.textViews.firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 20), "a conversa não carregou")
 
-        // O exemplo abre com a pergunta no campo: quem envia é a pessoa.
+        // The example opens with the question in the field: the person sends it.
         app.webViews.buttons["Enviar"].tap()
         let sent = app.webViews.staticTexts["Como exporto meus relatórios?"]
         XCTAssertTrue(sent.waitForExistence(timeout: 15), "a mensagem não apareceu")
@@ -27,12 +27,14 @@ final class ChatUITests: XCTestCase {
         XCTAssertTrue(support.waitForExistence(timeout: 5), "a conversa não fechou")
         XCTAssertFalse(app.webViews.firstMatch.exists)
 
-        // A IA responde com o chat fechado: o app recebe a contagem pela página.
+        // The AI replies while the chat is closed: the app gets the count from
+        // the page.
         let badge = NSPredicate(format: "label MATCHES 'Falar com o suporte, [0-9]+'")
         expectation(for: badge, evaluatedWith: support)
         waitForExpectations(timeout: 30)
 
-        // De novo, na mesma WebView: a conversa continua lá e responde ao toque.
+        // Again, in the same WebView: the conversation is still there and
+        // responds to taps.
         support.tap()
         XCTAssertTrue(app.webViews.staticTexts["Como exporto meus relatórios?"].waitForExistence(timeout: 10))
         app.webViews.textViews.firstMatch.tap()

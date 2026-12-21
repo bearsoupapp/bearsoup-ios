@@ -1,4 +1,4 @@
-# App de exemplo do SDK. Gere o projeto com `xcodegen` nesta pasta.
+# Example app for the SDK. Generate the project with `xcodegen` in this folder.
 name: BearsoupExample
 options:
   bundleIdPrefix: app.bearsoup
@@ -24,12 +24,13 @@ targets:
       path: BearsoupExample/Info.plist
       properties:
         UILaunchScreen: {}
-        # Para anexar foto tirada na hora.
+        # To attach a photo taken on the spot.
         NSCameraUsageDescription: Para enviar fotos ao suporte.
-        # Só para o help center local, em http.
+        # Only for the local help center, over http.
         NSAppTransportSecurity:
           NSAllowsArbitraryLoads: true
-  # Abre a conversa, manda uma mensagem e fecha, contra o help center local.
+  # Opens the conversation, sends a message and closes it, against the local
+  # help center.
   BearsoupExampleUITests:
     type: bundle.ui-testing
     platform: iOS
