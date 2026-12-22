@@ -12,7 +12,7 @@ In Xcode, **File › Add Package Dependencies**, and add this repository's URL.
 Or in `Package.swift`:
 
 ```swift
-.package(url: "https://github.com/bearsoupapp/bearsoup-ios", from: "0.1.0")
+.package(url: "https://github.com/bearsoupapp/bearsoup-ios", from: "0.1.1")
 ```
 
 To let people attach photos they take on the spot, add

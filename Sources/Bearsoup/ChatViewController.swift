@@ -24,7 +24,8 @@ final class ChatViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = .systemBackground
+        view.backgroundColor = session.backgroundColor
+        session.onBackgroundChange = { [weak self] in self?.view.backgroundColor = $0 }
 
         let webView = session.mount()
         webView.removeFromSuperview()
@@ -71,6 +72,7 @@ final class ChatViewController: UIViewController {
         guard isBeingDismissed || navigationController?.isBeingDismissed == true || isMovingFromParent
         else { return }
         loadingObservation = nil
+        session.onBackgroundChange = nil
         session.send(.closed)
         onDismiss?()
         onDismiss = nil

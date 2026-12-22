@@ -22,7 +22,7 @@ import UserNotifications
 @MainActor
 public enum Bearsoup {
     /// The SDK version.
-    public static let version = "0.1.0"
+    public static let version = "0.1.1"
 
     /// Posted on the main thread when ``unreadCount`` changes.
     public static let unreadCountDidChangeNotification = Notification.Name("BearsoupUnreadCountDidChange")

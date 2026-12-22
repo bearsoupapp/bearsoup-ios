@@ -87,6 +87,8 @@ enum PageMessage: Equatable {
     /// launch for the unread counter.
     case known(Bool)
     case warning(String)
+    /// Whether the page is dark, for the color around it.
+    case theme(isDark: Bool)
 
     /// Nil for anything we don't recognize. Nothing here becomes code.
     init?(body: Any) {
@@ -104,6 +106,9 @@ enum PageMessage: Equatable {
         case "warning":
             let code = (data as? String) ?? "unknown"
             self = .warning(String(code.prefix(100)))
+        case "theme":
+            guard let theme = data as? String, theme == "dark" || theme == "light" else { return nil }
+            self = .theme(isDark: theme == "dark")
         default: return nil
         }
     }

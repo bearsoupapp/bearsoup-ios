@@ -34,6 +34,10 @@ final class ChatSession: NSObject {
 
     private(set) var unreadCount = 0
     var onUnreadChange: ((Int) -> Void)?
+    /// Around the page: the same as its own, light or dark. The system's until
+    /// the page says which one it is.
+    private(set) var backgroundColor: UIColor = .systemBackground
+    var onBackgroundChange: ((UIColor) -> Void)?
     /// The page asked to close (the "Fechar" button or Esc on a keyboard).
     var onCloseRequest: (() -> Void)?
     /// Where to show what needs a screen: the share sheet for an attachment.
@@ -78,7 +82,7 @@ final class ChatSession: NSObject {
         // conversation, touches can respond right away; scrolling is unchanged.
         webView.scrollView.delaysContentTouches = false
         webView.isOpaque = false
-        webView.backgroundColor = .systemBackground
+        webView.backgroundColor = backgroundColor
         #if DEBUG
         if #available(iOS 16.4, *) { webView.isInspectable = true }
         #endif
@@ -185,6 +189,13 @@ final class ChatSession: NSObject {
             if value { defaults.set(true, forKey: knownKey) } else { defaults.removeObject(forKey: knownKey) }
         case .warning(let code):
             log.warning("[Bearsoup] \(explain(warning: code), privacy: .public)")
+        case .theme(let isDark):
+            // #1c1917, as in the page's stylesheet.
+            backgroundColor = isDark
+                ? UIColor(red: 28 / 255, green: 25 / 255, blue: 23 / 255, alpha: 1)
+                : .white
+            webView?.backgroundColor = backgroundColor
+            onBackgroundChange?(backgroundColor)
         }
     }
 }

@@ -72,6 +72,9 @@ struct PageMessageTests {
         #expect(PageMessage(body: ["bearsoup": "known", "data": true]) == .known(true))
         #expect(PageMessage(body: ["bearsoup": "known", "data": "true"]) == .known(false))
         #expect(PageMessage(body: ["bearsoup": "warning", "data": "plan_required"]) == .warning("plan_required"))
+        #expect(PageMessage(body: ["bearsoup": "theme", "data": "dark"]) == .theme(isDark: true))
+        #expect(PageMessage(body: ["bearsoup": "theme", "data": "light"]) == .theme(isDark: false))
+        #expect(PageMessage(body: ["bearsoup": "theme", "data": "sepia"]) == nil)
     }
 
     @Test func ignoraOResto() {
